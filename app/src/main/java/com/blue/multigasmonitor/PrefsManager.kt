@@ -51,7 +51,7 @@ class PrefsManager(context: Context) {
         private const val KEY_TLS = "use_tls"
         private const val KEY_TOPIC_PREFIX = "topic_prefix"
 
-        private const val DEFAULT_HOST = "d058243e47ce4e6da5ed6823321c1690.s1.eu.hivemq.cloud"
+        private const val DEFAULT_HOST = "cc1a1628.aka.ap-southeast-1.emqxsl.com"
         private const val DEFAULT_PORT = 8883
         private const val DEFAULT_USE_TLS = true
         private const val DEFAULT_TOPIC_PREFIX = "bluelee_nh3h2s"
