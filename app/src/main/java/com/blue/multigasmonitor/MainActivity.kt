@@ -254,11 +254,15 @@ private fun CombinedTempBanner(readings: Map<String, GasReading>, now: Long) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .border(2.dp, Color.Black, RoundedCornerShape(6.dp))
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = "TEMP", fontSize = 14.sp, color = Color(0xFF444444), fontWeight = FontWeight.Bold)
+        // (2027-01-01) "TEMP" 라벨도 숫자값이랑 같은 24sp로 맞춰서 글자 크기 차이가
+        // 안 나게 하고, 전체를 굵은(2dp) 테두리 박스로 감쌌습니다.
+        Text(text = "TEMP", fontSize = 24.sp, color = Color(0xFF444444), fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(10.dp))
         Text(
             text = displayValue,
