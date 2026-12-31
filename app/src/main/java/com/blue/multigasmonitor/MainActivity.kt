@@ -85,7 +85,11 @@ class MainActivity : ComponentActivity() {
 }
 
 private val CHANNELS = listOf("1", "2", "3")
-private val TYPES = listOf("NH3", "H2S", "TEMP")
+
+// (2026-12-31) TEMP는 채널별로 구분할 필요가 없어져서(보드 전체에 센서 하나) TYPES에서
+// 빼고, 화면 위쪽에 CombinedTempBanner로 딱 하나만 표시하도록 바꿨습니다. 채널별 박스
+// 안에는 이제 NH3/H2S 두 개만 남습니다.
+private val TYPES = listOf("NH3", "H2S")
 
 // OUT1/2/3 버튼을 눌렀을 때 줄 진동 길이. Compose의 HapticFeedbackType은 기기가 정한
 // 고정된(아주 짧은) 길이만 낼 수 있어서, 원하는 만큼 길게 주려고 Vibrator를 직접 씁니다.
@@ -141,6 +145,7 @@ fun MultiGasMonitorScreen(onSettingsSaved: () -> Unit) {
                 .padding(padding)
         ) {
             DeviceStatusBanner(deviceOnline = deviceOnline)
+            CombinedTempBanner(readings = readings, now = now)
 
             Row(
                 modifier = Modifier
@@ -232,8 +237,46 @@ private fun DeviceStatusBanner(deviceOnline: Boolean?) {
 }
 
 /**
+ * (2026-12-31 추가) 온도는 더 이상 채널별로 구분하지 않고 보드 전체에 하나만 표시합니다.
+ * CH1/TEMP -> CH2/TEMP -> CH3/TEMP 순서로 "아직 stale이 아닌(최근에 값이 온)" 첫 번째
+ * 값을 찾아서 보여줍니다 - 어느 채널이 실제로 값을 보내고 있든 상관없이 하나만 뜨게 됩니다.
+ * 셋 다 stale/누락이면 "--"로 표시합니다.
+ */
+@Composable
+private fun CombinedTempBanner(readings: Map<String, GasReading>, now: Long) {
+    val reading = CHANNELS.firstNotNullOfOrNull { ch ->
+        val r = readings["CH$ch/TEMP"]
+        if (r != null && !MqttRepository.isStale(r, now)) r else null
+    }
+    val displayValue = reading?.displayValue ?: "--"
+    val isError = reading?.isError == true
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = "TEMP", fontSize = 14.sp, color = Color(0xFF444444), fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = displayValue,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = when {
+                reading == null -> Color(0xFFBDBDBD)
+                isError -> Color(0xFFC62828)
+                else -> Color(0xFF111111)
+            }
+        )
+    }
+}
+
+/**
  * 채널 1개(CH1/CH2/CH3) 컬럼: 위에 "CH1" 같은 공통 제목, 그 아래 검은 테두리 박스 안에
- * NH3/H2S/TEMP 값이 세로로 쌓입니다. 예전처럼 각 값 라벨에 "CH1/"을 반복하지 않습니다.
+ * NH3/H2S 값이 세로로 쌓입니다. 예전처럼 각 값 라벨에 "CH1/"을 반복하지 않습니다.
+ * (2026-12-31) TEMP는 채널별 박스에서 빠지고 화면 위쪽 CombinedTempBanner로 옮겼습니다.
  */
 @Composable
 private fun ChannelColumn(
@@ -267,7 +310,7 @@ private fun ChannelColumn(
     }
 }
 
-/** 채널 컬럼 안에 들어가는 값 하나(NH3/H2S/TEMP)짜리 작은 카드 */
+/** 채널 컬럼 안에 들어가는 값 하나(NH3/H2S)짜리 작은 카드 */
 @Composable
 private fun GasSubCell(label: String, reading: GasReading?, isStale: Boolean) {
     val displayValue = if (isStale) "--" else (reading?.displayValue ?: "--")
