@@ -250,6 +250,9 @@ private fun CombinedTempBanner(readings: Map<String, GasReading>, now: Long) {
     }
     val displayValue = reading?.displayValue ?: "--"
     val isError = reading?.isError == true
+    // (2027-01-01) 실제 숫자가 있을 때만 단위(°C)를 붙입니다 - "--"나 "Err" 뒤에
+    // 단위가 붙으면("--°C") 어색해서 그 경우엔 단위 없이 그대로 보여줍니다.
+    val valueText = if (reading != null && !isError) "$displayValue°C" else displayValue
 
     Row(
         modifier = Modifier
@@ -260,12 +263,13 @@ private fun CombinedTempBanner(readings: Map<String, GasReading>, now: Long) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // (2027-01-01) "TEMP" 라벨도 숫자값이랑 같은 24sp로 맞춰서 글자 크기 차이가
-        // 안 나게 하고, 전체를 굵은(2dp) 테두리 박스로 감쌌습니다.
-        Text(text = "TEMP", fontSize = 24.sp, color = Color(0xFF444444), fontWeight = FontWeight.Bold)
+        // (2027-01-01) "TEMP" -> "온도:"로 바꾸고, 라벨도 숫자값이랑 같은 24sp로
+        // 맞춰서 글자 크기 차이가 안 나게 하고, 전체를 굵은(2dp) 테두리 박스로
+        // 감쌌습니다. 단위는 실제 도(°) 기호를 써서 "22.4°C"처럼 표시합니다.
+        Text(text = "온도:", fontSize = 24.sp, color = Color(0xFF444444), fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(10.dp))
         Text(
-            text = displayValue,
+            text = valueText,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = when {
