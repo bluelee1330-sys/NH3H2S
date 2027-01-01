@@ -15,12 +15,20 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
-        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:theme="@style/Theme.MultiGasMonitor"
-        android:supportsRtl="true">
+        android:supportsRtl="true"
+        android:allowBackup="true">
+        <!-- (2027-01-01) allowBackup을 다시 true로 변경: HiveMQ->EMQX 이전 작업 중에는
+             "예전 값이 자동 복원돼서 새 기본값이 안 먹히는" 문제 때문에 false로 잠깐
+             꺼뒀었는데, DEFAULT_HOST가 이제 EMQX로 정상 반영됐고(진짜 새 폰은 이 코드
+             기본값으로 채워지니 allowBackup과 무관하게 문제 없음), 오히려 같은 폰에
+             앱을 지웠다가 다시 깔 때 사용자명/비밀번호까지 자동 복원되는 게 더
+             편리해서 다시 켭니다. 폰마다 서로 다른 구글 계정을 쓰므로
+             farm0001/farm0002 간에 설정이 잘못 섞여 들어올 위험은 없음(2027-01-01
+             블루 확인). -->
 
         <activity
             android:name=".MainActivity"
