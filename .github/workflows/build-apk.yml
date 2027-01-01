@@ -5,6 +5,12 @@ on:
     branches: [ main, master ]
   workflow_dispatch: {}
 
+# (2027-01-01 추가) release-action이 release를 만들고 거기에 APK를 업로드하려면
+# 저장소 쓰기 권한이 필요합니다. 기본 GITHUB_TOKEN이 읽기 전용으로 설정된
+# 저장소도 있어서, 여기서 명시적으로 contents: write를 줍니다.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,8 +38,23 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
 
-      - name: Upload APK
+      - name: Upload APK (Actions artifact - PC에서 받을 때용, 그대로 유지)
         uses: actions/upload-artifact@v4
         with:
           name: multi-gas-monitor-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      # (2027-01-01 추가) Actions 아티팩트는 항상 zip으로 묶여서 받아지고, 로그인도
+      # 필요해서 폰에서 바로 받기 불편합니다. 대신 "latest-debug"라는 고정 태그의
+      # Release를 매 빌드마다 덮어써서, 폰 브라우저에서 바로 열어 .apk 파일 하나만
+      # 받을 수 있는 "안 변하는 링크" 하나를 만들어둡니다.
+      - name: Publish latest APK as a GitHub Release asset (phone-friendly direct link)
+        uses: ncipollo/release-action@v1
+        with:
+          tag: latest-debug
+          name: "최신 디버그 빌드 (자동 갱신)"
+          body: "커밋 ${{ github.sha }} 기준 자동 빌드. 이 release의 app-debug.apk가 항상 최신 빌드입니다."
+          allowUpdates: true
+          removeArtifacts: true
+          artifacts: app/build/outputs/apk/debug/app-debug.apk
+          token: ${{ secrets.GITHUB_TOKEN }}
