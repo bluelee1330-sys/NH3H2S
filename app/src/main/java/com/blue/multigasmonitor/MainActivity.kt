@@ -254,6 +254,12 @@ private fun FarmNameBanner(farmName: String) {
     if (farmName.isBlank()) return
 
     Column {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .background(Color(0xFF9E9E9E))
+        )
         Text(
             text = farmName,
             fontSize = 20.sp,
