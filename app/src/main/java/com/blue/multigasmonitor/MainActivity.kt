@@ -149,8 +149,8 @@ fun MultiGasMonitorScreen(onSettingsSaved: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            DeviceStatusBanner(deviceOnline = deviceOnline)
             FarmNameBanner(farmName = farmName)
+            DeviceStatusBanner(deviceOnline = deviceOnline)
             CombinedTempBanner(readings = readings, now = now)
 
             Row(
@@ -244,23 +244,33 @@ private fun DeviceStatusBanner(deviceOnline: Boolean?) {
 }
 
 /**
- * (2027-01-02 추가) 설정에서 입력한 돈사(축사) 이름을 온도 표시 바로 위에 보여줍니다.
+ * (2027-01-02 추가, 2027-01-03 위치 이동) 설정에서 입력한 돈사(축사) 이름을
+ * 맨 위 타이틀("Multi Gas Monitor") 바로 아래에 보여줍니다. 아래 내용(보드 상태,
+ * 온도 등)과 붙어 보이지 않도록 회색 밑줄을 그어서 구분했습니다.
  * 입력 안 했으면(빈 문자열이면) 화면에 아무것도 표시하지 않습니다.
  */
 @Composable
 private fun FarmNameBanner(farmName: String) {
     if (farmName.isBlank()) return
 
-    Text(
-        text = farmName,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold,
-        textAlign = TextAlign.Center,
-        color = Color(0xFF222222),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-    )
+    Column {
+        Text(
+            text = farmName,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = Color(0xFF222222),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .background(Color(0xFF9E9E9E))
+        )
+    }
 }
 
 /**
