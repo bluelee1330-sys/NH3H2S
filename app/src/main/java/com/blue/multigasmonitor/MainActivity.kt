@@ -111,6 +111,11 @@ private fun vibrate(context: Context, durationMs: Long = OUTPUT_BUTTON_VIBRATION
 fun MultiGasMonitorScreen(onSettingsSaved: () -> Unit) {
     var showSettings by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
+    // (2027-01-02 추가) 설정에서 입력한 돈사 이름. SharedPreferences라 값이 바뀌어도
+    // 자동으로 다시 그려지지 않아서, 설정 저장 직후에 onSave에서 한 번 더 읽어옵니다.
+    var farmName by remember { mutableStateOf(PrefsManager(context).farmName) }
+
     val readings by MqttRepository.readings.collectAsState()
     val connectionState by MqttRepository.connectionState.collectAsState()
     val deviceOnline by MqttRepository.deviceOnline.collectAsState()
@@ -145,6 +150,7 @@ fun MultiGasMonitorScreen(onSettingsSaved: () -> Unit) {
                 .padding(padding)
         ) {
             DeviceStatusBanner(deviceOnline = deviceOnline)
+            FarmNameBanner(farmName = farmName)
             CombinedTempBanner(readings = readings, now = now)
 
             Row(
@@ -189,6 +195,7 @@ fun MultiGasMonitorScreen(onSettingsSaved: () -> Unit) {
             onDismiss = { showSettings = false },
             onSave = {
                 showSettings = false
+                farmName = PrefsManager(context).farmName
                 onSettingsSaved()
             }
         )
@@ -234,6 +241,26 @@ private fun DeviceStatusBanner(deviceOnline: Boolean?) {
     ) {
         Text(text = text, fontSize = 13.sp, color = textColor, fontWeight = FontWeight.Bold)
     }
+}
+
+/**
+ * (2027-01-02 추가) 설정에서 입력한 돈사(축사) 이름을 온도 표시 바로 위에 보여줍니다.
+ * 입력 안 했으면(빈 문자열이면) 화면에 아무것도 표시하지 않습니다.
+ */
+@Composable
+private fun FarmNameBanner(farmName: String) {
+    if (farmName.isBlank()) return
+
+    Text(
+        text = farmName,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        color = Color(0xFF222222),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    )
 }
 
 /**
@@ -392,12 +419,18 @@ private fun SettingsDialog(onDismiss: () -> Unit, onSave: () -> Unit) {
     var password by remember { mutableStateOf(prefs.password) }
     var topicPrefix by remember { mutableStateOf(prefs.topicPrefix) }
     var useTls by remember { mutableStateOf(prefs.useTls) }
+    var farmName by remember { mutableStateOf(prefs.farmName) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("MQTT 브로커 설정") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = farmName, onValueChange = { farmName = it },
+                    label = { Text("돈사 이름 (화면 상단에 표시, 없으면 비워둠)") },
+                    singleLine = true
+                )
                 OutlinedTextField(
                     value = host, onValueChange = { host = it },
                     label = { Text("브로커 주소 (예: broker.example.com)") },
@@ -440,6 +473,7 @@ private fun SettingsDialog(onDismiss: () -> Unit, onSave: () -> Unit) {
                 prefs.password = password
                 prefs.topicPrefix = topicPrefix.trim().ifBlank { "gas" }
                 prefs.useTls = useTls
+                prefs.farmName = farmName.trim()
                 onSave()
             }) { Text("저장 & 재연결") }
         },

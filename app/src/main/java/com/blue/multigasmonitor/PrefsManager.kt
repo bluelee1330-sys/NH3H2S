@@ -40,6 +40,12 @@ class PrefsManager(context: Context) {
         get() = prefs.getString(KEY_TOPIC_PREFIX, DEFAULT_TOPIC_PREFIX) ?: DEFAULT_TOPIC_PREFIX
         set(value) = prefs.edit().putString(KEY_TOPIC_PREFIX, value).apply()
 
+    // (2027-01-02 추가) 설정 화면에서 입력하는 돈사(축사) 이름. 화면 상단 온도 표시
+    // 위에 그대로 보여주는 용도라 기본값은 빈 문자열이고, 비워두면 화면에 표시 안 함.
+    var farmName: String
+        get() = prefs.getString(KEY_FARM_NAME, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_FARM_NAME, value).apply()
+
     val isConfigured: Boolean
         get() = host.isNotBlank()
 
@@ -50,6 +56,7 @@ class PrefsManager(context: Context) {
         private const val KEY_PASSWORD = "password"
         private const val KEY_TLS = "use_tls"
         private const val KEY_TOPIC_PREFIX = "topic_prefix"
+        private const val KEY_FARM_NAME = "farm_name"
 
         private const val DEFAULT_HOST = "cc1a1628.aka.ap-southeast-1.emqxsl.com"
         private const val DEFAULT_PORT = 8883
